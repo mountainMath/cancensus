@@ -25,7 +25,8 @@ Returns a data frame with the following columns:
 
   \item{\code{name}}{The name of that region.}
 
-  \item{\code{level}}{The census aggregation level of that region.}
+  \item{\code{level}}{The census aggregation level of that region. Census
+    agglomerations have level \code{"CA"}, census metropolitan areas \code{"CMA"}.}
 
   \item{\code{pop}}{The population of that region.}
 

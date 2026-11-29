@@ -1,3 +1,9 @@
+# cancensus (development version)
+
+## Bug fixes
+
+- `list_census_regions()` labels census agglomerations as `"CA"` and census metropolitan areas as `"CMA"` in all censuses. It used to only recognize census agglomerations flagged `"K"`, so all census agglomerations of the 1981 to 1996 censuses, and those flagged `"D"` from 2001 on (most of them), were labelled `"CMA"`. The `municipal_status` column keeps the flag, which in some years also tells apart different types of census metropolitan areas and census agglomerations. Region lists with level `"CA"` can be passed to `get_census()` as before.
+
 # cancensus 0.6.3
 
 ## Bug fixes

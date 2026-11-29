@@ -17,7 +17,8 @@
 #'
 #'   \item{\code{name}}{The name of that region.}
 #'
-#'   \item{\code{level}}{The census aggregation level of that region.}
+#'   \item{\code{level}}{The census aggregation level of that region. Census
+#'     agglomerations have level \code{"CA"}, census metropolitan areas \code{"CMA"}.}
 #'
 #'   \item{\code{pop}}{The population of that region.}
 #'
@@ -51,11 +52,18 @@ list_census_regions <- function(dataset, use_cache = TRUE, quiet = FALSE) {
                     municipal_status = "flag", "CMA_UID",
                     "CD_UID", "PR_UID")  %>%
       dplyr::mutate(pop=as.integer(.data$pop))
-    # census agglomerations come labelled as CMA
-    result$level[result$level=="CMA"&result$municipal_status == "K"] <- "CA"
+    # census agglomerations come labelled as CMA, the flag tells them apart
+    result$level[result$level=="CMA" & result$municipal_status %in% CA_FLAGS] <- "CA"
     result
   })
 }
+
+# Flags of census agglomerations at the CMA level, the other flags mark census
+# metropolitan areas: 1981 uses 2 (1 for CMAs), 1986 to 1996 C and D (A and B
+# for CMAs), 2001 on D and K (B for CMAs). No flag changes meaning between
+# censuses. The CensusMapper API's DGUIDs (S0503 CMA, S0504 CA) use the same
+# classes.
+CA_FLAGS <- c("2", "C", "D", "K")
 
 #' Query the CensusMapper API for regions with names matching a searchterm.
 #'
