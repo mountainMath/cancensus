@@ -397,7 +397,7 @@ list_census_datasets <- function(use_cache = TRUE, quiet = FALSE) {
 #' }
 dataset_attribution <- function(datasets, language = getOption("cancensus.language", "en")){
   language <- validate_language(language)
-  datasets <-   lapply(datasets,translate_dataset) %>% unlist()
+  datasets <- translate_dataset(datasets)
   dataset_list <- list_census_datasets(quiet=TRUE) %>%
     dplyr::filter(.data$dataset %in% datasets)
   attribution <- dataset_list$attribution

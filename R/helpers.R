@@ -192,16 +192,24 @@ regex_escape <- function(x) {
   gsub("([][{}()+*^$|\\\\?.])", "\\\\\\1", x)
 }
 
+# Translate plain census years to canonical dataset identifiers, leaving anything else unchanged.
+# The CensusMapper API accepts plain years too, but translating on the client keeps a single
+# cache key per dataset and lets local metadata lookups (e.g. dataset_attribution()) match.
+# Identifiers are case sensitive (some xtab datasets have lowercase letters), so no case folding.
 translate_dataset <- function(dataset) {
   dataset <- as.character(dataset)
-  translations <- c("1996"="CA1996",
+  translations <- c("1981"="CA1981",
+                    "1986"="CA1986",
+                    "1991"="CA1991",
+                    "1996"="CA1996",
                     "2001"="CA01",
                     "2006"="CA06",
                     "2011"="CA11",
                     "2016"="CA16",
-                    "2021"="CA21")
-  #dataset <- toupper(dataset)
-  if (dataset %in% names(translations)) dataset=as.character(translations[dataset])
+                    "2021"="CA21",
+                    "2026"="CA26")
+  is_year <- dataset %in% names(translations)
+  dataset[is_year] <- unname(translations[dataset[is_year]])
   dataset
 }
 
