@@ -1,3 +1,9 @@
+# cancensus 0.6.4
+
+## Bug fixes
+
+- Plain census years work as dataset identifiers for all censuses, e.g. `dataset = "1991"`. Before, only 1996 to 2021 were translated, now 1981, 1986, 1991 and 2026 map to `"CA1981"`, `"CA1986"`, `"CA1991"` and `"CA26"` as well (#239). `dataset_attribution()` takes several plain years at once too.
+
 # cancensus 0.6.3
 
 ## Bug fixes
