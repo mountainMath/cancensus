@@ -3,6 +3,7 @@
 ## Bug fixes
 
 - Plain census years work as dataset identifiers for all censuses, e.g. `dataset = "1991"`. Before, only 1996 to 2021 were translated, now 1981, 1986, 1991 and 2026 map to `"CA1981"`, `"CA1986"`, `"CA1991"` and `"CA26"` as well (#239). `dataset_attribution()` takes several plain years at once too.
+- `list_census_regions()` labels census agglomerations as `"CA"` and census metropolitan areas as `"CMA"` in all censuses. It used to only recognize census agglomerations flagged `"K"`, so all census agglomerations of the 1981 to 1996 censuses, and those flagged `"D"` from 2001 on (most of them), were labelled `"CMA"`. The `municipal_status` column keeps the flag, which in some years also tells apart different types of census metropolitan areas and census agglomerations. Region lists with level `"CA"` can be passed to `get_census()` as before. Code that filters on `level == "CMA"` to get both census metropolitan areas and census agglomerations needs `level %in% c("CMA", "CA")` now.
 
 # cancensus 0.6.3
 
