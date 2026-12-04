@@ -17,7 +17,7 @@ mock_statcan <- function(response = NULL, browser = "disabled", env = parent.fra
     .package = "httr",
     .env = env
   )
-  local_mocked_bindings(statcan_browser_status = function() browser, .env = env)
+  local_mocked_bindings(statcan_browser_status = function(...) browser, .env = env)
 }
 
 # Create a zip at `zip_path` from the named list of file paths and their contents
@@ -340,10 +340,22 @@ test_that("the browser status follows the option, the installed package and the 
 
   local_mocked_bindings(safeconduct_browser_available = function() {
     structure(FALSE, reason = "no Chrome or Chromium was found")
-  })
-  status <- statcan_browser_status()
+  }, safeconduct_browser_advice = function(url = NULL) paste0("'", url, "' needs a browser."))
+  status <- statcan_browser_status("host")
   expect_equal(as.character(status), "no_browser")
   expect_equal(attr(status, "reason"), "no Chrome or Chromium was found")
+  expect_equal(attr(status, "advice"), "'host' needs a browser.")
+})
+
+test_that("the note for a missing browser gives safeconduct's advice where it has any", {
+  with_advice <- structure("no_browser", reason = "no Chrome found", advice = "Install Google Chrome.")
+  expect_match(statcan_browser_note(with_advice), "can't open a browser here. Install Google Chrome.",
+               fixed = TRUE)
+  expect_match(statcan_browser_note(with_advice, language = "fr"),
+               "ne peut pas ouvrir de navigateur ici. Install Google Chrome.", fixed = TRUE)
+  without_advice <- structure("no_browser", reason = "no Chrome found")
+  expect_match(statcan_browser_note(without_advice), "can't open a browser here: no Chrome found",
+               fixed = TRUE)
 })
 
 test_that("blocked downloads go through the browser when safeconduct can open one", {

@@ -59,15 +59,22 @@ safeconduct_browser_available <- function(){
   safeconduct::browser_available()
 }
 
+# safeconduct's own advice on what is missing and how to put it right, NULL before safeconduct 0.1.1
+safeconduct_browser_advice <- function(url = NULL){
+  ns <- asNamespace("safeconduct")
+  if (!exists("browser_advice", envir = ns, mode = "function", inherits = FALSE)) return(NULL)
+  tryCatch(get("browser_advice", envir = ns)(url), error = function(e) NULL)
+}
+
 # Whether a blocked download can be retried in a browser with safeconduct: "available",
 # "disabled" by the `cancensus.use_browser` option, "not_installed", or "no_browser" with the
-# reason safeconduct gives in the `reason` attribute.
-statcan_browser_status <- function(){
+# reason safeconduct gives in the `reason` attribute and its advice for `url` in the `advice` attribute.
+statcan_browser_status <- function(url = NULL){
   if (!isTRUE(getOption("cancensus.use_browser", TRUE))) return("disabled")
   if (!safeconduct_installed()) return("not_installed")
   available <- safeconduct_browser_available()
   if (isTRUE(available)) return("available")
-  structure("no_browser", reason = attr(available, "reason"))
+  structure("no_browser", reason = attr(available, "reason"), advice = safeconduct_browser_advice(url))
 }
 
 # Download `url` to `destfile` through a browser that passes the check. Only `fetch()` and
@@ -90,8 +97,12 @@ statcan_browser_fetch <- function(url, destfile, timeout = 3600, quiet = FALSE, 
 statcan_browser_note <- function(status, problem = NULL, language = NULL){
   switch(as.character(status),
          not_installed = cc_msg("statcan_browser_install", .language = language),
-         no_browser = cc_msg("statcan_browser_missing",
-                             reason = rlang::`%||%`(attr(status, "reason"), ""), .language = language),
+         no_browser = if (!is.null(attr(status, "advice"))) {
+           cc_msg("statcan_browser_advice", advice = attr(status, "advice"), .language = language)
+         } else {
+           cc_msg("statcan_browser_missing",
+                  reason = rlang::`%||%`(attr(status, "reason"), ""), .language = language)
+         },
          available = if (!is.null(problem)) {
            cc_msg("statcan_browser_failed", problem = problem, .language = language)
          },
@@ -156,7 +167,7 @@ statcan_download_zip <- function(url, base_path = NULL, timeout = 10000, quiet =
   if (statcan_is_cloudflare_block(response)) {
     unlink(tmp)
     if (!quiet) cat("\n") # the progress bar for the challenge page leaves the line open
-    status <- statcan_browser_status()
+    status <- statcan_browser_status(url)
     problem <- NULL
     if (identical(as.character(status), "available")) {
       problem <- statcan_browser_fetch(url, tmp, timeout = timeout, quiet = quiet, language = language)
